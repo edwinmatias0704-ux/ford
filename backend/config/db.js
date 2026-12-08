@@ -1,20 +1,22 @@
-
 const mysql = require("mysql2");
 
 const conexion = mysql.createConnection({
-  host: process.env.DB_HOST || "localhost",
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "ford"
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT || 3306),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  ssl: {
+    rejectUnauthorized: false
+  }
 });
 
-conexion.connect((err) => {
-  if (err) {
-    console.error("Error al conectar con MySQL:", err.message);
-    return;
+conexion.connect((error) => {
+  if (error) {
+    console.error("Error al conectar con MySQL:", error.message);
+  } else {
+    console.log("CONEXION A MYSQL EXITOSA");
   }
-
-  console.log("Conexión a MySQL exitosa");
 });
 
 module.exports = conexion;
