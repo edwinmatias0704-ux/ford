@@ -1,8 +1,6 @@
-
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 
 function Contacto() {
-
   const [formulario, setFormulario] = useState({
     nombre: "",
     email: "",
@@ -23,7 +21,6 @@ function Contacto() {
 
   const enviarFormulario = async (e) => {
     e.preventDefault();
-
     setEnviando(true);
     setExito(false);
     setError("");
@@ -53,7 +50,6 @@ function Contacto() {
       });
 
       setExito(true);
-
     } catch (err) {
       setError("No se pudo enviar el mensaje. Inténtalo nuevamente.");
     } finally {
@@ -64,36 +60,31 @@ function Contacto() {
   return (
     <main className="contacto-bella">
 
-      {/* PORTADA */}
       <section className="contacto-portada">
         <span className="contacto-etiqueta">
-          BELLA ESSENCE · PERFUMES
+          ATENCIÓN PERSONALIZADA
         </span>
 
         <h1>Contáctanos</h1>
-
         <div className="contacto-linea"></div>
 
         <p>
-          Estamos aquí para escucharte. Escríbenos y descubre
-          una experiencia llena de elegancia y esencia.
+          Estamos aquí para escucharte. Escríbenos y recibe
+          una atención personalizada.
         </p>
       </section>
 
-      {/* INTRODUCCIÓN */}
       <section className="contacto-intro">
         <span>ESTAMOS PARA TI</span>
         <h2>Nos encantará saber de ti</h2>
 
         <p>
-          En Bella Essence queremos ofrecerte una atención especial.
-          Si tienes dudas sobre nuestros perfumes, necesitas información
-          o deseas enviarnos algún comentario, estaremos encantados
+          Si tienes dudas, necesitas información o deseas
+          enviarnos algún comentario, estaremos encantados
           de recibir tu mensaje.
         </p>
       </section>
 
-      {/* FORMULARIO E INFORMACIÓN */}
       <section className="contacto-contenedor">
 
         <div className="contacto-formulario">
@@ -191,17 +182,16 @@ function Contacto() {
           </form>
         </div>
 
-        {/* INFORMACIÓN */}
         <aside className="contacto-informacion">
           <span className="contacto-info-etiqueta">
-            BELLA ESSENCE
+            INFORMACIÓN
           </span>
 
-          <h2>Una experiencia especial comienza aquí</h2>
+          <h2>Estamos aquí para ayudarte</h2>
 
           <p>
-            Queremos ayudarte a encontrar esa fragancia que
-            represente tu personalidad y estilo.
+            Queremos atender tus dudas y brindarte
+            la información que necesitas.
           </p>
 
           <div className="contacto-dato">
@@ -231,9 +221,7 @@ function Contacto() {
 
       </section>
 
-      {/* GOOGLE MAPS */}
       <section className="contacto-mapa-seccion">
-
         <span>ENCUÉNTRANOS</span>
 
         <h2>Explora nuestra ubicación</h2>
@@ -255,27 +243,23 @@ function Contacto() {
             referrerPolicy="no-referrer-when-downgrade"
           ></iframe>
         </div>
-
       </section>
 
-      {/* CIERRE */}
       <section className="contacto-cierre">
-        <h2>Gracias por visitar Bella Essence</h2>
+        <h2>Gracias por visitarnos</h2>
 
         <p>
           Tu confianza es nuestra inspiración.
-          Estamos felices de formar parte de tu experiencia.
+          Estamos felices de atenderte.
         </p>
       </section>
 
-      {/* FOOTER */}
       <footer className="contacto-footer">
-        <h3>BELLA ESSENCE</h3>
-        <p>PERFUMES · ELEGANCIA · ESENCIA</p>
+        <h3>CONTÁCTANOS</h3>
+        <p>ATENCIÓN · CALIDAD · SERVICIO</p>
 
         <small>
-          © {new Date().getFullYear()} Bella Essence.
-          Todos los derechos reservados.
+          © {new Date().getFullYear()} Todos los derechos reservados.
         </small>
       </footer>
 
@@ -284,4 +268,3 @@ function Contacto() {
 }
 
 export default Contacto;
-
