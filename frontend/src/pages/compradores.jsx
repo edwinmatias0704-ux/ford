@@ -1,9 +1,9 @@
 
+
 import { useEffect, useState } from "react";
 
 function Compradores() {
 
-  // CAMBIA ESTA DIRECCIÓN POR LA DE TU BACKEND EN RENDER
   const API = "https://ford-9i2i.onrender.com/compradores";
 
   const [compradores, setCompradores] = useState([]);
@@ -17,6 +17,25 @@ function Compradores() {
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+
+  // FORMATEAR FECHA
+  const formatearFecha = (fecha) => {
+    if (!fecha) return "Sin fecha";
+
+    const fechaValida = new Date(fecha);
+
+    if (isNaN(fechaValida.getTime())) {
+      return "Fecha no disponible";
+    }
+
+    return fechaValida.toLocaleString("es-MX", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  };
 
   // OBTENER COMPRADORES
   const obtenerCompradores = async () => {
@@ -217,9 +236,7 @@ function Compradores() {
         <div className="bg-[#151515] border border-gray-800 rounded-xl p-6 mb-8">
 
           <h3 className="text-xl font-bold mb-5">
-            {idEditar
-              ? "Modificar comprador"
-              : "Registrar comprador"}
+            {idEditar ? "Modificar comprador" : "Registrar comprador"}
           </h3>
 
           <form onSubmit={guardarComprador}>
@@ -228,7 +245,6 @@ function Compradores() {
 
               <div>
                 <label className="block mb-2">Nombre</label>
-
                 <input
                   type="text"
                   placeholder="Nombre"
@@ -241,7 +257,6 @@ function Compradores() {
 
               <div>
                 <label className="block mb-2">Apellido</label>
-
                 <input
                   type="text"
                   placeholder="Apellido"
@@ -254,7 +269,6 @@ function Compradores() {
 
               <div>
                 <label className="block mb-2">Correo electrónico</label>
-
                 <input
                   type="email"
                   placeholder="Correo electrónico"
@@ -267,7 +281,6 @@ function Compradores() {
 
               <div>
                 <label className="block mb-2">Teléfono</label>
-
                 <input
                   type="tel"
                   placeholder="Teléfono"
@@ -288,9 +301,7 @@ function Compradores() {
                 type="submit"
                 className="bg-[#003478] hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold"
               >
-                {idEditar
-                  ? "Actualizar comprador"
-                  : "Registrar comprador"}
+                {idEditar ? "Actualizar comprador" : "Registrar comprador"}
               </button>
 
               <button
@@ -377,6 +388,7 @@ function Compradores() {
                 <th className="p-3">Apellido</th>
                 <th className="p-3">Correo</th>
                 <th className="p-3">Teléfono</th>
+                <th className="p-3">Fecha de registro</th>
                 <th className="p-3">Acciones</th>
 
               </tr>
@@ -411,6 +423,10 @@ function Compradores() {
                     {comprador.telefono || "Sin teléfono"}
                   </td>
 
+                  <td className="p-3 whitespace-nowrap text-gray-300">
+                    {formatearFecha(comprador.fecha_registro)}
+                  </td>
+
                   <td className="p-3">
 
                     <div className="flex flex-wrap gap-2">
@@ -442,7 +458,7 @@ function Compradores() {
               {!cargando && compradoresFiltrados.length === 0 && (
                 <tr>
                   <td
-                    colSpan="6"
+                    colSpan="7"
                     className="text-center p-6 text-gray-400"
                   >
                     {busqueda
