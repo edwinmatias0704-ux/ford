@@ -7,7 +7,17 @@ const conexion = require("../config/db");
 // CONSULTAR TODOS LOS COMPRADORES
 // ===================================
 router.get("/", (req, res) => {
-  const sql = "SELECT * FROM compradores";
+  const sql = `
+    SELECT
+      idcomprador,
+      nombre,
+      apellido,
+      correo,
+      telefono,
+      fecha_registro
+    FROM compradores
+    ORDER BY fecha_registro DESC
+  `;
 
   conexion.query(sql, (error, resultados) => {
     if (error) {
@@ -73,7 +83,10 @@ router.put("/:id", (req, res) => {
 
   const sql = `
     UPDATE compradores
-    SET nombre = ?, apellido = ?, correo = ?, telefono = ?
+    SET nombre = ?,
+        apellido = ?,
+        correo = ?,
+        telefono = ?
     WHERE idcomprador = ?
   `;
 
