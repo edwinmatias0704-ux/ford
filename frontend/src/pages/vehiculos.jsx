@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 
 function Vehiculos() {
 
-  const API = "http://localhost:3001/vehiculos";
+  // CAMBIA ESTA DIRECCIÓN POR LA DE TU BACKEND EN RENDER
+  const API = "https://ford-9i2i.onrender.com/vehiculos";
 
   const [vehiculos, setVehiculos] = useState([]);
   const [marca, setMarca] = useState("");
@@ -22,19 +23,31 @@ function Vehiculos() {
   const obtenerVehiculos = async () => {
     try {
       setCargando(true);
+      setError("");
 
       const respuesta = await fetch(API);
+
       const datos = await respuesta.json();
 
       if (!respuesta.ok) {
-        throw new Error(datos.mensaje || "Error al consultar vehículos");
+        throw new Error(
+          datos.mensaje || "Error al consultar vehículos"
+        );
+      }
+
+      if (!Array.isArray(datos)) {
+        throw new Error("El servidor no devolvió una lista de vehículos.");
       }
 
       setVehiculos(datos);
-      setError("");
 
     } catch (err) {
-      setError(err.message);
+      console.error("Error al consultar vehículos:", err);
+
+      setError(
+        "No se pudieron cargar los vehículos. Verifica la conexión con Render y Aiven."
+      );
+
     } finally {
       setCargando(false);
     }
@@ -44,10 +57,11 @@ function Vehiculos() {
     obtenerVehiculos();
   }, []);
 
-  // BUSCAR VEHICULOS
- const vehiculosFiltrados = vehiculos.filter((vehiculo) =>
-  String(vehiculo.idvehiculo).includes(busqueda.trim())
-);
+  // BUSCAR VEHICULOS POR ID
+  const vehiculosFiltrados = vehiculos.filter((vehiculo) =>
+    String(vehiculo.idvehiculo).includes(busqueda.trim())
+  );
+
   // LIMPIAR FORMULARIO
   const limpiarFormulario = () => {
     setMarca("");
@@ -81,7 +95,6 @@ function Vehiculos() {
     }
 
     try {
-
       const respuesta = await fetch(
         idEditar ? `${API}/${idEditar}` : API,
         {
@@ -96,21 +109,23 @@ function Vehiculos() {
       const resultado = await respuesta.json();
 
       if (!respuesta.ok) {
-        console.error("ERROR DEL SERVIDOR:", resultado);
-
         throw new Error(
-          `${resultado.mensaje || "Error al guardar"}: ${
-            resultado.error || "No se especificó el error"
-          }`
+          resultado.mensaje ||
+          resultado.error ||
+          "Error al guardar el vehículo."
         );
       }
 
-      setMensaje(resultado.mensaje);
+      setMensaje(
+        resultado.mensaje || "Vehículo guardado correctamente."
+      );
+
       limpiarFormulario();
 
       await obtenerVehiculos();
 
     } catch (err) {
+      console.error("Error al guardar:", err);
       setError(err.message);
     }
   };
@@ -120,10 +135,10 @@ function Vehiculos() {
 
     setIdEditar(vehiculo.idvehiculo);
     setMarca(vehiculo.marca || "");
-    setAño(vehiculo.año || "");
-    setPrecio(vehiculo.precio || "");
+    setAño(vehiculo.año ?? "");
+    setPrecio(vehiculo.precio ?? "");
     setColor(vehiculo.color || "");
-    setIdcomprador(vehiculo.idcomprador || "");
+    setIdcomprador(vehiculo.idcomprador ?? "");
 
     setMensaje("");
     setError("");
@@ -147,7 +162,6 @@ function Vehiculos() {
     setError("");
 
     try {
-
       const respuesta = await fetch(`${API}/${id}`, {
         method: "DELETE"
       });
@@ -156,13 +170,15 @@ function Vehiculos() {
 
       if (!respuesta.ok) {
         throw new Error(
-          `${resultado.mensaje || "Error al eliminar"}: ${
-            resultado.error || ""
-          }`
+          resultado.mensaje ||
+          resultado.error ||
+          "Error al eliminar el vehículo."
         );
       }
 
-      setMensaje(resultado.mensaje);
+      setMensaje(
+        resultado.mensaje || "Vehículo eliminado correctamente."
+      );
 
       if (idEditar === id) {
         limpiarFormulario();
@@ -171,6 +187,7 @@ function Vehiculos() {
       await obtenerVehiculos();
 
     } catch (err) {
+      console.error("Error al eliminar:", err);
       setError(err.message);
     }
   };
@@ -338,10 +355,10 @@ function Vehiculos() {
             <div className="flex flex-col sm:flex-row w-full md:w-auto gap-2">
 
               <input
-                type="text"
+                type="number"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar vehículo..."
+                placeholder="Buscar por ID..."
                 className="w-full md:w-72 bg-[#080808] border border-gray-700 text-white rounded-lg p-3 outline-none focus:border-blue-500"
               />
 
@@ -358,7 +375,7 @@ function Vehiculos() {
                 onClick={() => setBusqueda("")}
                 className="bg-gray-600 hover:bg-gray-700 px-4 py-3 rounded-lg font-semibold"
               >
-                Limpiar
+                Mostrar todos
               </button>
 
             </div>
@@ -457,7 +474,7 @@ function Vehiculos() {
                     className="text-center p-6 text-gray-400"
                   >
                     {busqueda
-                      ? "No se encontraron vehículos."
+                      ? "No se encontraron vehículos con ese ID."
                       : "No hay vehículos registrados."}
                   </td>
                 </tr>

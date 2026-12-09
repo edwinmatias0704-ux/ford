@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 
 function Compradores() {
-  const API = "http://localhost:3001/compradores";
+
+  // CAMBIA ESTA DIRECCIÓN POR LA DE TU BACKEND EN RENDER
+  const API = "https://ford-9i2i.onrender.com/compradores";
 
   const [compradores, setCompradores] = useState([]);
   const [nombre, setNombre] = useState("");
@@ -13,20 +15,37 @@ function Compradores() {
 
   const [busqueda, setBusqueda] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
 
-  // Obtener compradores
+  // OBTENER COMPRADORES
   const obtenerCompradores = async () => {
     try {
       setCargando(true);
+      setError("");
 
       const respuesta = await fetch(API);
-      if (!respuesta.ok) throw new Error("Error al obtener compradores");
-
       const datos = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(
+          datos.mensaje || "Error al obtener compradores"
+        );
+      }
+
+      if (!Array.isArray(datos)) {
+        throw new Error("El servidor no devolvió una lista de compradores.");
+      }
+
       setCompradores(datos);
-    } catch (error) {
-      setMensaje("No se pudieron cargar los compradores.");
+
+    } catch (err) {
+      console.error("Error al consultar compradores:", err);
+
+      setError(
+        "No se pudieron cargar los compradores. Verifica la conexión con Render y Aiven."
+      );
+
     } finally {
       setCargando(false);
     }
@@ -36,7 +55,7 @@ function Compradores() {
     obtenerCompradores();
   }, []);
 
-  // Limpiar formulario
+  // LIMPIAR FORMULARIO
   const limpiarFormulario = () => {
     setNombre("");
     setApellido("");
@@ -45,16 +64,29 @@ function Compradores() {
     setIdEditar(null);
   };
 
-  // Registrar o actualizar comprador
+  // REGISTRAR O ACTUALIZAR COMPRADOR
   const guardarComprador = async (e) => {
     e.preventDefault();
 
+    setMensaje("");
+    setError("");
+
     const comprador = {
-      nombre,
-      apellido,
-      correo,
-      telefono
+      nombre: nombre.trim(),
+      apellido: apellido.trim(),
+      correo: correo.trim(),
+      telefono: telefono.trim()
     };
+
+    if (
+      !comprador.nombre ||
+      !comprador.apellido ||
+      !comprador.correo ||
+      !comprador.telefono
+    ) {
+      setError("Completa todos los campos obligatorios.");
+      return;
+    }
 
     try {
       const respuesta = await fetch(
@@ -68,247 +100,371 @@ function Compradores() {
         }
       );
 
+      const resultado = await respuesta.json();
+
       if (!respuesta.ok) {
-        throw new Error("No se pudo guardar el comprador");
+        throw new Error(
+          resultado.mensaje ||
+          resultado.error ||
+          "No se pudo guardar el comprador."
+        );
       }
 
       setMensaje(
-        idEditar
+        resultado.mensaje ||
+        (idEditar
           ? "Comprador actualizado correctamente."
-          : "Comprador registrado correctamente."
+          : "Comprador registrado correctamente.")
       );
 
       limpiarFormulario();
-      obtenerCompradores();
-    } catch (error) {
-      setMensaje("Ocurrió un error al guardar el comprador.");
+
+      await obtenerCompradores();
+
+    } catch (err) {
+      console.error("Error al guardar comprador:", err);
+      setError(err.message);
     }
   };
 
-  // Cargar datos para editar
+  // CARGAR DATOS PARA EDITAR
   const editarComprador = (comprador) => {
-    setNombre(comprador.nombre);
-    setApellido(comprador.apellido);
-    setCorreo(comprador.correo);
-    setTelefono(comprador.telefono);
+
+    setNombre(comprador.nombre || "");
+    setApellido(comprador.apellido || "");
+    setCorreo(comprador.correo || "");
+    setTelefono(comprador.telefono || "");
     setIdEditar(comprador.idcomprador);
+
     setMensaje("");
+    setError("");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   };
 
-  // Eliminar comprador
+  // ELIMINAR COMPRADOR
   const eliminarComprador = async (id) => {
-    if (!window.confirm("¿Estás seguro de eliminar este comprador?")) {
-      return;
-    }
+
+    const confirmar = window.confirm(
+      "¿Estás seguro de eliminar este comprador?"
+    );
+
+    if (!confirmar) return;
+
+    setMensaje("");
+    setError("");
 
     try {
       const respuesta = await fetch(`${API}/${id}`, {
         method: "DELETE"
       });
 
+      const resultado = await respuesta.json();
+
       if (!respuesta.ok) {
-        throw new Error("No se pudo eliminar");
+        throw new Error(
+          resultado.mensaje ||
+          resultado.error ||
+          "No se pudo eliminar el comprador."
+        );
       }
 
-      setMensaje("Comprador eliminado correctamente.");
-      obtenerCompradores();
-    } catch (error) {
-      setMensaje("Ocurrió un error al eliminar el comprador.");
+      setMensaje(
+        resultado.mensaje || "Comprador eliminado correctamente."
+      );
+
+      if (idEditar === id) {
+        limpiarFormulario();
+      }
+
+      await obtenerCompradores();
+
+    } catch (err) {
+      console.error("Error al eliminar comprador:", err);
+      setError(err.message);
     }
   };
 
-  // Buscar únicamente por ID
+  // BUSCAR COMPRADOR POR ID
   const compradoresFiltrados = compradores.filter((comprador) =>
-    String(comprador.idcomprador)
-      .includes(busqueda.trim())
+    String(comprador.idcomprador).includes(busqueda.trim())
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-6">
+
+    <section
+      id="compradores"
+      className="min-h-screen p-8 bg-[#080808] text-white"
+    >
+
       <div className="max-w-6xl mx-auto">
 
-        <h1 className="text-3xl font-bold text-center text-blue-400 mb-8">
-          Administración de Compradores
-        </h1>
+        {/* ENCABEZADO */}
 
-        {/* Formulario */}
-        <div className="bg-slate-900 p-6 rounded-xl shadow-lg mb-8">
-          <h2 className="text-xl font-semibold mb-5 text-blue-300">
-            {idEditar ? "Editar comprador" : "Registrar comprador"}
-          </h2>
+        <h2 className="text-3xl font-bold mb-2">
+          ADMINISTRACIÓN DE COMPRADORES
+        </h2>
 
-          <form
-            onSubmit={guardarComprador}
-            className="grid grid-cols-1 md:grid-cols-2 gap-4"
-          >
-            <input
-              type="text"
-              placeholder="Nombre"
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
-              className="p-3 rounded-lg bg-slate-800 border border-slate-700 outline-none"
-              required
-            />
+        <p className="text-gray-400 mb-8">
+          Sistema de administración de compradores Ford.
+        </p>
 
-            <input
-              type="text"
-              placeholder="Apellido"
-              value={apellido}
-              onChange={(e) => setApellido(e.target.value)}
-              className="p-3 rounded-lg bg-slate-800 border border-slate-700 outline-none"
-              required
-            />
+        {/* FORMULARIO */}
 
-            <input
-              type="email"
-              placeholder="Correo electrónico"
-              value={correo}
-              onChange={(e) => setCorreo(e.target.value)}
-              className="p-3 rounded-lg bg-slate-800 border border-slate-700 outline-none"
-              required
-            />
+        <div className="bg-[#151515] border border-gray-800 rounded-xl p-6 mb-8">
 
-            <input
-              type="tel"
-              placeholder="Teléfono"
-              value={telefono}
-              onChange={(e) => setTelefono(e.target.value)}
-              className="p-3 rounded-lg bg-slate-800 border border-slate-700 outline-none"
-              required
-            />
+          <h3 className="text-xl font-bold mb-5">
+            {idEditar
+              ? "Modificar comprador"
+              : "Registrar comprador"}
+          </h3>
 
-            <div className="md:col-span-2 flex flex-wrap gap-3">
+          <form onSubmit={guardarComprador}>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+              <div>
+                <label className="block mb-2">Nombre</label>
+
+                <input
+                  type="text"
+                  placeholder="Nombre"
+                  value={nombre}
+                  onChange={(e) => setNombre(e.target.value)}
+                  className="w-full p-3 rounded-lg bg-[#080808] border border-gray-700 text-white"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block mb-2">Apellido</label>
+
+                <input
+                  type="text"
+                  placeholder="Apellido"
+                  value={apellido}
+                  onChange={(e) => setApellido(e.target.value)}
+                  className="w-full p-3 rounded-lg bg-[#080808] border border-gray-700 text-white"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block mb-2">Correo electrónico</label>
+
+                <input
+                  type="email"
+                  placeholder="Correo electrónico"
+                  value={correo}
+                  onChange={(e) => setCorreo(e.target.value)}
+                  className="w-full p-3 rounded-lg bg-[#080808] border border-gray-700 text-white"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block mb-2">Teléfono</label>
+
+                <input
+                  type="tel"
+                  placeholder="Teléfono"
+                  value={telefono}
+                  onChange={(e) => setTelefono(e.target.value)}
+                  className="w-full p-3 rounded-lg bg-[#080808] border border-gray-700 text-white"
+                  required
+                />
+              </div>
+
+            </div>
+
+            {/* BOTONES */}
+
+            <div className="flex flex-wrap gap-3 mt-6">
+
               <button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold"
+                className="bg-[#003478] hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold"
               >
-                {idEditar ? "Actualizar comprador" : "Registrar comprador"}
+                {idEditar
+                  ? "Actualizar comprador"
+                  : "Registrar comprador"}
               </button>
 
               <button
                 type="button"
-                onClick={limpiarFormulario}
-                className="bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg"
+                onClick={() => {
+                  limpiarFormulario();
+                  setMensaje("");
+                  setError("");
+                }}
+                className="bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg font-semibold"
               >
                 Limpiar
               </button>
+
             </div>
+
           </form>
         </div>
 
-        {/* Mensaje */}
+        {/* MENSAJES */}
+
         {mensaje && (
-          <div className="bg-blue-900 text-blue-200 p-3 rounded-lg mb-5">
+          <div className="bg-green-900 text-green-200 p-4 rounded-lg mb-5">
             {mensaje}
           </div>
         )}
 
-        {/* Búsqueda por ID */}
-        <div className="bg-slate-900 p-5 rounded-xl mb-6">
-          <h2 className="text-lg font-semibold mb-3 text-blue-300">
+        {error && (
+          <div className="bg-red-900 text-red-200 p-4 rounded-lg mb-5">
+            {error}
+          </div>
+        )}
+
+        {/* BUSCADOR */}
+
+        <div className="bg-[#151515] border border-gray-800 rounded-xl p-6 mb-8">
+
+          <h3 className="text-xl font-bold mb-5">
             Buscar comprador por ID
-          </h2>
+          </h3>
 
           <div className="flex flex-col sm:flex-row gap-3">
+
             <input
               type="number"
               placeholder="Escribe el ID del comprador"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              className="flex-1 p-3 rounded-lg bg-slate-800 border border-slate-700 outline-none"
+              className="flex-1 p-3 rounded-lg bg-[#080808] border border-gray-700 text-white"
             />
 
             <button
               type="button"
               onClick={() => setBusqueda("")}
-              className="bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg"
+              className="bg-[#003478] hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold"
             >
               Mostrar todos
             </button>
+
           </div>
         </div>
 
-        {/* Tabla */}
-        <div className="bg-slate-900 rounded-xl overflow-x-auto shadow-lg">
-          <table className="w-full text-left">
-            <thead className="bg-blue-700">
-              <tr>
-                <th className="p-4">ID</th>
-                <th className="p-4">Nombre</th>
-                <th className="p-4">Apellido</th>
-                <th className="p-4">Correo</th>
-                <th className="p-4">Teléfono</th>
-                <th className="p-4">Acciones</th>
+        {/* TABLA */}
+
+        <div className="bg-[#151515] border border-gray-800 rounded-xl p-6 overflow-x-auto">
+
+          <h3 className="text-xl font-bold mb-5">
+            Lista de compradores
+          </h3>
+
+          {cargando && (
+            <p className="text-gray-400 mb-4">
+              Cargando compradores...
+            </p>
+          )}
+
+          <table className="w-full text-left border-collapse">
+
+            <thead>
+              <tr className="bg-[#003478]">
+
+                <th className="p-3">ID</th>
+                <th className="p-3">Nombre</th>
+                <th className="p-3">Apellido</th>
+                <th className="p-3">Correo</th>
+                <th className="p-3">Teléfono</th>
+                <th className="p-3">Acciones</th>
+
               </tr>
             </thead>
 
             <tbody>
-              {cargando ? (
-                <tr>
-                  <td colSpan="6" className="p-5 text-center">
-                    Cargando compradores...
+
+              {compradoresFiltrados.map((comprador) => (
+
+                <tr
+                  key={comprador.idcomprador}
+                  className="border-b border-gray-700 hover:bg-[#202020]"
+                >
+
+                  <td className="p-3">
+                    {comprador.idcomprador}
                   </td>
+
+                  <td className="p-3">
+                    {comprador.nombre}
+                  </td>
+
+                  <td className="p-3">
+                    {comprador.apellido}
+                  </td>
+
+                  <td className="p-3">
+                    {comprador.correo}
+                  </td>
+
+                  <td className="p-3">
+                    {comprador.telefono || "Sin teléfono"}
+                  </td>
+
+                  <td className="p-3">
+
+                    <div className="flex flex-wrap gap-2">
+
+                      <button
+                        type="button"
+                        onClick={() => editarComprador(comprador)}
+                        className="bg-amber-500 hover:bg-amber-600 text-black px-4 py-2 rounded-lg font-bold"
+                      >
+                        Modificar
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => eliminarComprador(comprador.idcomprador)}
+                        className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold"
+                      >
+                        Eliminar
+                      </button>
+
+                    </div>
+
+                  </td>
+
                 </tr>
-              ) : compradoresFiltrados.length > 0 ? (
-                compradoresFiltrados.map((comprador) => (
-                  <tr
-                    key={comprador.idcomprador}
-                    className="border-b border-slate-700 hover:bg-slate-800"
-                  >
-                    <td className="p-4">
-                      {comprador.idcomprador}
-                    </td>
 
-                    <td className="p-4">
-                      {comprador.nombre}
-                    </td>
+              ))}
 
-                    <td className="p-4">
-                      {comprador.apellido}
-                    </td>
-
-                    <td className="p-4">
-                      {comprador.correo}
-                    </td>
-
-                    <td className="p-4">
-                      {comprador.telefono}
-                    </td>
-
-                    <td className="p-4">
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => editarComprador(comprador)}
-                          className="bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-2 rounded-lg"
-                        >
-                          Editar
-                        </button>
-
-                        <button
-                          onClick={() =>
-                            eliminarComprador(comprador.idcomprador)
-                          }
-                          className="bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg"
-                        >
-                          Eliminar
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
+              {!cargando && compradoresFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan="6" className="p-5 text-center text-gray-400">
-                    No se encontraron compradores con ese ID.
+                  <td
+                    colSpan="6"
+                    className="text-center p-6 text-gray-400"
+                  >
+                    {busqueda
+                      ? "No se encontraron compradores con ese ID."
+                      : "No hay compradores registrados."}
                   </td>
                 </tr>
               )}
+
             </tbody>
+
           </table>
+
+          <p className="text-gray-400 text-sm mt-4">
+            Resultados encontrados: {compradoresFiltrados.length}
+          </p>
+
         </div>
 
       </div>
-    </div>
+
+    </section>
   );
 }
 
