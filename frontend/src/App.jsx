@@ -1,5 +1,4 @@
-
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+﻿import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Header from "./components/Header";
 
@@ -14,7 +13,6 @@ import Contacto from "./pages/Contacto";
 import RedesSociales from "./pages/RedesSociales";
 import AvisoPrivacidad from "./pages/AvisoPrivacidad";
 
-// Páginas de administración
 import Compradores from "./pages/compradores";
 import Vehiculos from "./pages/vehiculos";
 
@@ -24,12 +22,9 @@ function App() {
   return (
     <BrowserRouter>
       <div className="app">
-
         <Header />
-
         <main>
           <Routes>
-
             <Route path="/" element={<Inicio />} />
             <Route path="/sobre-nosotros" element={<SobreNosotros />} />
             <Route path="/mision-vision" element={<MisionVision />} />
@@ -41,20 +36,10 @@ function App() {
             <Route path="/redes-sociales" element={<RedesSociales />} />
             <Route path="/aviso-privacidad" element={<AvisoPrivacidad />} />
 
-            {/* Administración */}
-            <Route
-              path="/administracion/compradores"
-              element={<Compradores />}
-            />
-
-            <Route
-              path="/administracion/vehiculos"
-              element={<Vehiculos />}
-            />
-
+            <Route path="/administracion/compradores" element={<Compradores />} />
+            <Route path="/administracion/vehiculos" element={<Vehiculos />} />
           </Routes>
         </main>
-
       </div>
     </BrowserRouter>
   );
