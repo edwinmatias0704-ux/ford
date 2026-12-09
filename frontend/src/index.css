@@ -252,3 +252,300 @@ footer p {
     background: #080808 !important;
   }
 }
+
+/* =================================
+   NUEVO MENU PROFESIONAL FORD
+================================= */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background: #080d16 !important;
+  border-bottom: 3px solid #087cff;
+  box-shadow: 0 5px 25px rgba(0,0,0,.55);
+}
+
+/* BARRA SUPERIOR */
+
+.ford-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 25px;
+  background: linear-gradient(120deg, #050505, #10284a);
+  border-bottom: 1px solid #263c5b;
+}
+
+.ford-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+}
+
+.ford-logo {
+  color: white;
+  font-size: 29px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 3px;
+  border: 2px solid #087cff;
+  border-radius: 50%;
+  padding: 5px 17px;
+  box-shadow: 0 0 15px #087cff44;
+}
+
+.ford-subtitle {
+  color: #a9c9f5;
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+/* NAVEGACIÓN */
+
+.header nav.menu {
+  display: block;
+  padding: 12px 20px;
+  background: #080d16 !important;
+}
+
+.menu-enlaces {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+/* ENLACES */
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 13px;
+  color: #dce7f5 !important;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #26374e;
+  border-radius: 8px;
+  background: #111b2b;
+  transition: all .3s ease;
+}
+
+.menu-link svg {
+  color: #4da3ff;
+  flex-shrink: 0;
+}
+
+.menu-link:hover {
+  color: white !important;
+  background: #003478;
+  border-color: #087cff;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px #087cff33;
+}
+
+/* ENLACE ACTIVO */
+
+.menu-link.activo {
+  background: linear-gradient(135deg, #003478, #087cff);
+  color: white !important;
+  border-color: #2994ff;
+  box-shadow: 0 3px 12px #087cff44;
+}
+
+.menu-link.activo svg {
+  color: white;
+}
+
+/* ADMINISTRACIÓN */
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 15px;
+  background: linear-gradient(135deg, #003478, #075bb5);
+  color: white;
+  border: 1px solid #087cff;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  transition: all .3s ease;
+}
+
+.dropdown-titulo:hover {
+  background: #087cff;
+  box-shadow: 0 5px 15px #087cff55;
+}
+
+.admin-activo {
+  background: #087cff;
+}
+
+.flecha-girada {
+  transform: rotate(180deg);
+}
+
+.dropdown-titulo svg {
+  transition: transform .3s ease;
+}
+
+/* SUBMENÚ */
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  min-width: 220px;
+  padding: 9px;
+  background: #101c2d;
+  border: 1px solid #087cff;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.65);
+  animation: aparecerMenu .25s ease;
+}
+
+.dropdown-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  margin-bottom: 5px;
+  color: #e3edfa !important;
+  text-decoration: none;
+  border-radius: 7px;
+  font-size: 14px;
+  transition: all .25s ease;
+}
+
+.dropdown-menu a:last-child {
+  margin-bottom: 0;
+}
+
+.dropdown-menu a svg {
+  color: #4da3ff;
+}
+
+.dropdown-menu a:hover,
+.dropdown-menu a.active {
+  background: #003478;
+  color: white !important;
+  padding-left: 19px;
+}
+
+/* ANIMACIÓN */
+
+@keyframes aparecerMenu {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* BOTÓN CELULAR */
+
+.menu-toggle {
+  display: none;
+  background: #003478;
+  color: white;
+  border: 1px solid #087cff;
+  border-radius: 8px;
+  padding: 9px;
+}
+
+/* TABLETS */
+
+@media (max-width: 1024px) {
+  .menu-enlaces {
+    gap: 6px;
+  }
+
+  .menu-link {
+    padding: 10px;
+    font-size: 12px;
+  }
+}
+
+/* CELULARES */
+
+@media (max-width: 768px) {
+
+  .ford-topbar {
+    justify-content: space-between;
+    padding: 12px 18px;
+  }
+
+  .ford-logo {
+    font-size: 23px;
+  }
+
+  .ford-subtitle {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header nav.menu {
+    display: none;
+    padding: 12px;
+  }
+
+  .header nav.menu.menu-abierto {
+    display: block;
+  }
+
+  .menu-enlaces {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .menu-link {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 13px 15px;
+    font-size: 14px;
+  }
+
+  .dropdown {
+    width: 100%;
+  }
+
+  .dropdown-titulo {
+    justify-content: space-between;
+    width: 100%;
+    padding: 13px 15px;
+  }
+
+  .dropdown-menu {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
+    box-shadow: none;
+  }
+}
