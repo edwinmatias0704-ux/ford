@@ -63,6 +63,9 @@ router.post("/", (req, res) => {
 // ===================================
 // ACTUALIZAR VEHICULO
 // ===================================
+// ===================================
+// ACTUALIZAR VEHICULO
+// ===================================
 router.put("/:id", (req, res) => {
 
   const { marca, año, precio, color, idcomprador } = req.body;
@@ -71,37 +74,46 @@ router.put("/:id", (req, res) => {
   const sql = `
     UPDATE vehiculos
     SET marca = ?,
-        año = ?,
+        \`año\` = ?,
         precio = ?,
         color = ?,
         idcomprador = ?
     WHERE idvehiculo = ?
   `;
 
-  conexion.query(
-    sql,
-    [marca, año, precio, color, idcomprador || null, id],
-    (error, resultado) => {
+  const valores = [
+    marca,
+    año,
+    precio,
+    color || null,
+    idcomprador === "" || idcomprador === null
+      ? null
+      : Number(idcomprador),
+    Number(id)
+  ];
 
-      if (error) {
-        return res.status(500).json({
-          mensaje: "No se pudo actualizar el vehículo",
-          error: error.sqlMessage
-        });
-      }
+  conexion.query(sql, valores, (error, resultado) => {
 
-      if (resultado.affectedRows === 0) {
-        return res.status(404).json({
-          mensaje: "No se encontró el vehículo"
-        });
-      }
+    if (error) {
+      console.error("ERROR AL ACTUALIZAR:", error);
 
-      res.json({
-        mensaje: "Vehículo actualizado correctamente"
+      return res.status(500).json({
+        mensaje: "No se pudo actualizar el vehículo",
+        error: error.sqlMessage
       });
-
     }
-  );
+
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({
+        mensaje: "No se encontró el vehículo"
+      });
+    }
+
+    res.json({
+      mensaje: "Vehículo actualizado correctamente"
+    });
+
+  });
 
 });
 
