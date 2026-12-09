@@ -8,17 +8,6 @@ function Header() {
   return (
     <header className="header">
 
-      <Link to="/" className="logo">
-        <div className="logo-icon">BE</div>
-
-        <div className="logo-texto">
-          <h1>
-            Bella <span>Essence</span>
-          </h1>
-          <small>PERFUMES & BEAUTY</small>
-        </div>
-      </Link>
-
       <nav className="menu">
 
         <Link to="/">Inicio</Link>
@@ -47,17 +36,17 @@ function Header() {
             <div className="dropdown-menu">
 
               <Link
-                to="/administracion/clientes"
+                to="/administracion/compradores"
                 onClick={() => setMostrarAdmin(false)}
               >
-                Cliente
+                Compradores
               </Link>
 
               <Link
-                to="/administracion/productos"
+                to="/administracion/vehiculos"
                 onClick={() => setMostrarAdmin(false)}
               >
-                Producto
+                Vehículos
               </Link>
 
             </div>
@@ -66,10 +55,6 @@ function Header() {
         </div>
 
       </nav>
-
-      <Link to="/" className="favorito">
-        ♡
-      </Link>
 
     </header>
   );
